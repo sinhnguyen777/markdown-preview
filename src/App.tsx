@@ -68,6 +68,9 @@ function Workspace() {
   const { theme, setTheme, isDark } = useTheme()
   const previewRef = useRef<HTMLDivElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  const panesRef = useRef<HTMLElement>(null)
+  const [sideW, setSideW] = useState(() => Number(localStorage.getItem('sideW')) || 272)
+  const [editorPct, setEditorPct] = useState(() => Number(localStorage.getItem('editorPct')) || 50)
   const saveTimer = useRef<number | undefined>(undefined)
 
   const active = useMemo(() => docs.find((d) => d.id === activeId) ?? null, [docs, activeId])
@@ -254,6 +257,33 @@ function Workspace() {
     setStatus('Đã copy link')
   }
 
+  // Kéo thanh ngăn cách: `onMove` nhận toạ độ chuột, lưu giá trị cuối vào localStorage khi thả
+  const startResize = (e: React.PointerEvent, onMove: (x: number) => void, save: () => void) => {
+    e.preventDefault()
+    document.body.classList.add('resizing')
+    const move = (ev: PointerEvent) => onMove(ev.clientX)
+    const up = () => {
+      document.body.classList.remove('resizing')
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      save()
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+  const resizeSide = (e: React.PointerEvent) =>
+    startResize(e, (x) => setSideW(clamp(x, 200, 520)), () => setSideW((w) => (localStorage.setItem('sideW', String(w)), w)))
+  const resizePanes = (e: React.PointerEvent) =>
+    startResize(
+      e,
+      (x) => {
+        const r = panesRef.current!.getBoundingClientRect()
+        setEditorPct(clamp(((x - r.left) / r.width) * 100, 20, 80))
+      },
+      () => setEditorPct((p) => (localStorage.setItem('editorPct', String(p)), p)),
+    )
+
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : previewRef.current?.parentElement?.requestFullscreen())
 
   const editorExt = useMemo(() => [markdown({ base: markdownLanguage, codeLanguages: languages }), EditorView.lineWrapping], [])
@@ -266,7 +296,7 @@ function Workspace() {
   ]
 
   return (
-    <div className="app">
+    <div className="app" style={{ ['--side-w' as string]: sideW + 'px', ['--editor-w' as string]: editorPct + '%' }}>
       <Sidebar
         folders={folders}
         docs={docs}
@@ -283,6 +313,7 @@ function Workspace() {
         theme={theme}
         setTheme={setTheme}
       />
+      <div className="resizer" role="separator" aria-orientation="vertical" aria-label="Kéo để đổi độ rộng thư mục" onPointerDown={resizeSide} onDoubleClick={() => (setSideW(272), localStorage.removeItem('sideW'))} />
       <div className="main">
         <header className="toolbar">
           <h1 className="doc-title">{active?.title ?? 'Chưa chọn tài liệu'}</h1>
@@ -325,7 +356,7 @@ function Workspace() {
           <input ref={fileInput} type="file" accept=".md,.markdown,.txt" multiple hidden onChange={(e) => (upload(e.target.files), (e.target.value = ''))} />
         </header>
 
-        <main className={'panes ' + view}>
+        <main ref={panesRef} className={'panes ' + view}>
           {view !== 'preview' && (
             <section className="pane editor">
               {active ? (
@@ -334,6 +365,9 @@ function Workspace() {
                 <p className="muted pad">Chọn hoặc tạo tài liệu.</p>
               )}
             </section>
+          )}
+          {view === 'split' && (
+            <div className="resizer" role="separator" aria-orientation="vertical" aria-label="Kéo để đổi độ rộng code và preview" onPointerDown={resizePanes} onDoubleClick={() => (setEditorPct(50), localStorage.removeItem('editorPct'))} />
           )}
           {view !== 'code' && (
             <section className="pane">
