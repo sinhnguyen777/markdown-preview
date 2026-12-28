@@ -15,6 +15,7 @@ type Props = {
   onRename: (kind: 'folder' | 'doc', id: string) => void
   onDelete: (kind: 'folder' | 'doc', id: string) => void
   onMoveDoc: (docId: string, folderId: string | null) => void
+  onMoveFolder: (folderId: string, parentId: string | null) => void
   theme: ThemeId
   setTheme: (t: ThemeId) => void
 }
@@ -23,12 +24,24 @@ export default function Sidebar(p: Props) {
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [dragOver, setDragOver] = useState<string | null>(null)
 
+  // Thả tài liệu hoặc thư mục vào `target` (null = gốc)
+  const drop = (e: React.DragEvent, target: string | null) => {
+    e.stopPropagation()
+    setDragOver(null)
+    const doc = e.dataTransfer.getData('text/doc')
+    const folder = e.dataTransfer.getData('text/folder')
+    if (doc) p.onMoveDoc(doc, target)
+    else if (folder) p.onMoveFolder(folder, target)
+  }
+
   const renderDoc = (d: Doc) => (
     <div
       key={d.id}
       className={'row doc' + (d.id === p.activeDocId ? ' active' : '')}
       draggable
-      onDragStart={(e) => e.dataTransfer.setData('text/doc', d.id)}
+      onDragStart={(e) => (e.dataTransfer.setData('text/doc', d.id), (e.dataTransfer.effectAllowed = 'move'))}
+      onDragOver={(e) => (e.preventDefault(), e.stopPropagation())}
+      onDrop={(e) => drop(e, d.folder_id)}
       onClick={() => p.onSelectDoc(d.id)}
     >
       <FileText size={15} className="ico" />
@@ -48,13 +61,11 @@ export default function Sidebar(p: Props) {
         <div
           className={'row folder' + (f.id === p.activeFolderId ? ' active' : '') + (dragOver === f.id ? ' drop' : '')}
           onClick={() => (setOpen({ ...open, [f.id]: !isOpen }), p.onSelectFolder(f.id))}
-          onDragOver={(e) => (e.preventDefault(), setDragOver(f.id))}
+          onDragOver={(e) => (e.preventDefault(), e.stopPropagation(), setDragOver(f.id))}
           onDragLeave={() => setDragOver(null)}
-          onDrop={(e) => {
-            setDragOver(null)
-            const id = e.dataTransfer.getData('text/doc')
-            if (id) p.onMoveDoc(id, f.id)
-          }}
+          draggable
+          onDragStart={(e) => (e.stopPropagation(), e.dataTransfer.setData('text/folder', f.id), (e.dataTransfer.effectAllowed = 'move'))}
+          onDrop={(e) => drop(e, f.id)}
         >
           {isOpen ? <ChevronDown size={14} className="chev" /> : <ChevronRight size={14} className="chev" />}
           {isOpen ? <FolderOpen size={15} className="ico" /> : <FolderIcon size={15} className="ico" />}
@@ -94,11 +105,7 @@ export default function Sidebar(p: Props) {
         className={'tree' + (dragOver === 'root' ? ' drop' : '')}
         onDragOver={(e) => (e.preventDefault(), setDragOver('root'))}
         onDragLeave={() => setDragOver(null)}
-        onDrop={(e) => {
-          setDragOver(null)
-          const id = e.dataTransfer.getData('text/doc')
-          if (id) p.onMoveDoc(id, null)
-        }}
+        onDrop={(e) => drop(e, null)}
       >
         {p.folders.filter((f) => f.parent_id === null).map(renderFolder)}
         {p.docs.filter((d) => d.folder_id === null).map(renderDoc)}

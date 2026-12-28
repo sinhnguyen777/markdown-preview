@@ -174,6 +174,18 @@ function Workspace() {
 
   const moveDoc = (docId: string, folderId: string | null) => patchDoc(docId, { folder_id: folderId })
 
+  const moveFolder = async (id: string, parentId: string | null) => {
+    const cur = folders.find((f) => f.id === id)
+    if (!cur || cur.parent_id === parentId) return
+    // không cho kéo thư mục vào chính nó hoặc vào thư mục con của nó
+    for (let p = parentId; p; p = folders.find((f) => f.id === p)?.parent_id ?? null) {
+      if (p === id) return setStatus('Không thể chuyển thư mục vào chính nó hoặc thư mục con')
+    }
+    const { error } = await supabase.from('folders').update({ parent_id: parentId }).eq('id', id)
+    if (error) return setStatus(error.message)
+    setFolders((fs) => fs.map((f) => (f.id === id ? { ...f, parent_id: parentId } : f)))
+  }
+
   // ---- Actions trên toolbar ----
   const upload = async (files: FileList | null) => {
     if (!files) return
@@ -215,6 +227,11 @@ function Workspace() {
     download('markdown-export.zip', await zip.generateAsync({ type: 'blob' }), 'application/zip')
   }
 
+  const flashCopied = () => {
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   const share = async () => {
     if (!active) return
     const next = !active.is_public
@@ -227,13 +244,9 @@ function Workspace() {
   }
 
   const copyLink = async () => {
-  const flashCopied = () => {
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
     if (!active?.is_public) return
     await navigator.clipboard.writeText(`${location.origin}/s/${active.id}`)
+    flashCopied()
     setStatus('Đã copy link')
   }
 
@@ -246,7 +259,6 @@ function Workspace() {
     { id: 'code', label: 'Code', Icon: Code2 },
     { id: 'split', label: 'Song song', Icon: Columns2 },
     { id: 'preview', label: 'Preview', Icon: Eye },
-    flashCopied()
   ]
 
   return (
@@ -263,6 +275,7 @@ function Workspace() {
         onRename={rename}
         onDelete={remove}
         onMoveDoc={moveDoc}
+        onMoveFolder={moveFolder}
         theme={theme}
         setTheme={setTheme}
       />
