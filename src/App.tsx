@@ -288,13 +288,13 @@ function Workspace() {
               </>
             )}
           </Menu>
-          {active?.is_public && (
-            <button className="btn icon" title="Copy link" aria-label="Copy link" onClick={copyLink}><Copy size={15} /></button>
-          )}
           <button className={'btn primary' + (active?.is_public ? ' live' : '')} onClick={share} disabled={!active}>
             {active?.is_public ? <Globe size={15} /> : <Share2 size={15} />}
             <span>{active?.is_public ? 'Đang public' : 'Share'}</span>
           </button>
+          {active?.is_public && (
+            <button className="btn" title="Copy link chia sẻ" onClick={copyLink}><Copy size={15} /><span>Copy link</span></button>
+          )}
           <input ref={fileInput} type="file" accept=".md,.markdown,.txt" multiple hidden onChange={(e) => (upload(e.target.files), (e.target.value = ''))} />
         </header>
 
