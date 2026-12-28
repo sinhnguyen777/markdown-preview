@@ -1,48 +1,48 @@
 # markdown-preview
 
-Web app xem trước Markdown, hỗ trợ sơ đồ Mermaid, ERD, công thức KaTeX và bảng GFM. Miễn phí, không cần đăng nhập.
+A web app for previewing Markdown with Mermaid diagrams, ERDs, KaTeX math and GFM tables. Free to use, no sign-in required.
 
 Demo: https://markdown-preview-black-eta.vercel.app
 
-## Tính năng
+## Features
 
-- Cây thư mục lồng nhau ở thanh bên trái, kéo thả tài liệu vào thư mục.
-- Toolbar: tạo mới, Upload `.md`, Import từ URL, Export `.md` / `.html` / `.zip`, Share qua link `/s/<id>`.
-- Editor CodeMirror và preview chạy song song. Có 3 chế độ: Code, Song song, Preview.
-- Preview zoom 40-300% và toàn màn hình.
-- 3 theme: Sáng, Tối, Sepia.
-- Tự lưu sau 800ms.
+- Nested folder tree in the left sidebar. Drag and drop documents and folders to reorganize them.
+- Toolbar: New, Upload `.md`, Import from URL, Export `.md` / `.html` / `.zip`, and Share via a `/s/<id>` link with a one-click Copy link button.
+- CodeMirror editor and live preview side by side, with three modes: Code, Split and Preview.
+- Preview zoom from 40% to 300%, plus fullscreen.
+- Three themes: Light, Dark and Sepia.
+- Autosave after 800ms.
 
-## Công nghệ
+## Tech stack
 
-Vite, React, TypeScript, Mermaid, CodeMirror, Supabase (database và phiên ẩn danh).
+Vite, React, TypeScript, Mermaid, CodeMirror, Supabase (database and anonymous sessions).
 
-## Chạy local
+## Run locally
 
-1. Tạo project Supabase, vào SQL Editor và chạy `supabase/schema.sql`.
-2. Vào Authentication -> Sign In / Providers và bật **Allow anonymous sign-ins**.
-3. Tạo file `.env`:
+1. Create a Supabase project, open the SQL Editor and run `supabase/schema.sql`.
+2. Go to Authentication -> Sign In / Providers and turn on **Allow anonymous sign-ins**.
+3. Create the `.env` file:
 
    ```bash
    cp .env.example .env
    ```
 
-   Điền `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` (lấy ở Project Settings -> API Keys).
-4. Cài và chạy:
+   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings -> API Keys).
+4. Install and start:
 
    ```bash
    npm install
    npm run dev
    ```
 
-Build production: `npm run build`.
+Production build: `npm run build`.
 
-## Lưu ý
+## Notes
 
-- Mỗi trình duyệt có một phiên ẩn danh riêng. Xoá dữ liệu trình duyệt sẽ mất quyền sửa tài liệu cũ, nên dùng Export hoặc Share để giữ bản sao.
-- HTML thô trong Markdown bị tắt để tránh XSS trên tài liệu public.
-- Khi deploy, cần rewrite mọi đường dẫn về `index.html` (đã có `vercel.json`).
+- Each browser gets its own anonymous session. Clearing browser data loses edit access to old documents, so use Export or Share to keep a copy.
+- Raw HTML in Markdown is disabled to prevent XSS on public documents.
+- When deploying, rewrite every path to `index.html` (`vercel.json` already does this).
 
-## Tác giả
+## Author
 
 [sinhnguyen777](https://github.com/sinhnguyen777)
