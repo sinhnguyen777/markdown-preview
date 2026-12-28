@@ -73,9 +73,13 @@ function Workspace() {
   const active = useMemo(() => docs.find((d) => d.id === activeId) ?? null, [docs, activeId])
 
   const load = useCallback(async () => {
+    // Policy "public read" cho phép đọc tài liệu public của người khác, nên phải lọc theo chủ sở hữu
+    const { data: auth } = await supabase.auth.getUser()
+    const uid = auth.user?.id
+    if (!uid) return setStatus('Chưa có phiên đăng nhập ẩn danh')
     const [f, d] = await Promise.all([
-      supabase.from('folders').select('id,parent_id,name').order('name'),
-      supabase.from('documents').select('id,folder_id,title,content,is_public,updated_at').order('title'),
+      supabase.from('folders').select('id,parent_id,name').eq('user_id', uid).order('name'),
+      supabase.from('documents').select('id,folder_id,title,content,is_public,updated_at').eq('user_id', uid).order('title'),
     ])
     if (f.error || d.error) return setStatus((f.error ?? d.error)!.message)
     setFolders(f.data as Folder[])
