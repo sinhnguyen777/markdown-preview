@@ -10,7 +10,7 @@ import Sidebar from './components/Sidebar'
 import SharedView from './components/SharedView'
 import { useTheme } from './lib/theme'
 import Menu from './components/Menu'
-import { Code2, Columns2, Copy, Download, Eye, Globe, Link2, Maximize2, Share2, Upload, ZoomIn, ZoomOut } from 'lucide-react'
+import { Check, Code2, Columns2, Copy, Download, Eye, Globe, Link2, Maximize2, Share2, Upload, ZoomIn, ZoomOut } from 'lucide-react'
 
 type View = 'split' | 'code' | 'preview'
 
@@ -57,6 +57,7 @@ const withMd = (t: string) => (/\.(md|markdown|txt)$/i.test(t) ? t : t + '.md')
 
 function Workspace() {
   const [folders, setFolders] = useState<Folder[]>([])
+  const [copied, setCopied] = useState(false)
   const [docs, setDocs] = useState<Doc[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [activeFolder, setActiveFolder] = useState<string | null>(null)
@@ -220,12 +221,17 @@ function Workspace() {
     await patchDoc(active.id, { is_public: next })
     if (next) {
       const link = `${location.origin}/s/${active.id}`
-      await navigator.clipboard.writeText(link).catch(() => {})
+      await navigator.clipboard.writeText(link).then(flashCopied, () => {})
       setStatus('Đã bật public, link đã copy: ' + link)
     } else setStatus('Đã tắt chia sẻ')
   }
 
   const copyLink = async () => {
+  const flashCopied = () => {
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
     if (!active?.is_public) return
     await navigator.clipboard.writeText(`${location.origin}/s/${active.id}`)
     setStatus('Đã copy link')
@@ -240,6 +246,7 @@ function Workspace() {
     { id: 'code', label: 'Code', Icon: Code2 },
     { id: 'split', label: 'Song song', Icon: Columns2 },
     { id: 'preview', label: 'Preview', Icon: Eye },
+    flashCopied()
   ]
 
   return (
@@ -293,7 +300,10 @@ function Workspace() {
             <span>{active?.is_public ? 'Đang public' : 'Share'}</span>
           </button>
           {active?.is_public && (
-            <button className="btn" title="Copy link chia sẻ" onClick={copyLink}><Copy size={15} /><span>Copy link</span></button>
+            <button className={'btn' + (copied ? ' copied' : '')} title="Copy link chia sẻ" onClick={copyLink}>
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              <span>{copied ? 'Đã copy!' : 'Copy link'}</span>
+            </button>
           )}
           <input ref={fileInput} type="file" accept=".md,.markdown,.txt" multiple hidden onChange={(e) => (upload(e.target.files), (e.target.value = ''))} />
         </header>

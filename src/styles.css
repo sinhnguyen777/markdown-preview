@@ -47,6 +47,7 @@ button, .btn {
   border-color: var(--border); background: var(--surface); text-decoration: none; font-weight: 500; font-size: 13px;
 }
 .btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.copied { background: #16a34a; border-color: #16a34a; color: #fff; }
 .btn.icon { width: 32px; padding: 0; justify-content: center; }
 .btn.grow { flex: 1; justify-content: center; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
