@@ -1,0 +1,39 @@
+{
+  "name": "markdown-preview",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@uiw/react-codemirror": "^4.25.16",
+    "highlight.js": "^11.13.0",
+    "jszip": "^3.10.2",
+    "katex": "^0.19.4",
+    "lucide-react": "^1.96.0",
+    "mermaid": "^13.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
